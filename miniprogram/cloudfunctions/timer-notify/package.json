@@ -1,9 +1,10 @@
 {
   "name": "timer-notify",
-  "version": "1.0.0",
-  "description": "定时扫描 timers 集合，通过 HTTP API 发送订阅消息",
+  "version": "1.1.0",
+  "description": "动态启停触发器；扫描 timers 集合，通过 HTTP API 发送订阅消息",
   "main": "index.js",
   "dependencies": {
+    "@cloudbase/manager-node": "^5.5.7",
     "wx-server-sdk": "~2.6.3"
   }
 }
