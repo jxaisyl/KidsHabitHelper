@@ -142,6 +142,12 @@ Page({
               createdAt: new Date().toISOString()
             }
           }).catch(function (e) { console.warn('写 timers 失败', e) })
+
+          // 启用云函数触发器（乐观启用，幂等，不阻塞返回）
+          wx.cloud.callFunction({
+            name: 'timer-notify',
+            data: { action: 'on' }
+          }).catch(function (e) { console.warn('启用触发器失败', e) })
         } else {
           console.warn('用户拒绝订阅消息授权')
         }
