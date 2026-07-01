@@ -131,6 +131,12 @@ App({
         ruleId: saved.ruleId,
         startAt: saved.startAt
       }).remove().catch(function () {})
+
+      // 通知云函数：本端计时器已结束（云函数会做最终决定，自关闭检查兜底）
+      wx.cloud.callFunction({
+        name: 'timer-notify',
+        data: { action: 'off' }
+      }).catch(function (e) { console.warn('关闭触发器失败', e) })
     }
     wx.removeStorageSync('activeTimer')
     this._timerFiring = false
