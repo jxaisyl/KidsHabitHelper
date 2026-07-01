@@ -1,8 +1,14 @@
+const CloudBase = require('@cloudbase/manager-node')
 const cloud = require('wx-server-sdk')
 const https = require('https')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 const db = cloud.database()
 const _ = db.command
+
+// ===== 触发器管理常量 =====
+const TRIGGER_NAME = 'timerTick'
+const TRIGGER_CRON = '0 * * * * * *'  // 每分钟第 0 秒触发
+const FUNCTION_NAME = 'timer-notify'
 
 // ===== 配置 =====
 // APPID 公开可见（在小程序里就能拿到），可以硬编码
@@ -74,9 +80,46 @@ async function getAccessToken() {
 }
 
 exports.main = async (event, context) => {
+  // 客户端调用：管理触发器
+  if (event.action === 'on') return await triggerOn()
+  if (event.action === 'off') return await triggerOff()
+  // cron 触发：扫描并发送订阅消息
+  return await scanAndNotify()
+}
+
+// ===== 触发器管理 =====
+async function triggerOn() {
+  const tcb = new CloudBase({ envId: cloud.getWXContext().ENV })
+  // 幂等：先删后建。删除不存在的 trigger 会抛错，用 try-catch 吞掉
+  try {
+    await tcb.functions.deleteFunctionTrigger(FUNCTION_NAME, TRIGGER_NAME)
+  } catch (e) {
+    console.warn('triggerOn: 删除旧 trigger 失败（可能不存在），继续创建:', String(e))
+  }
+  const res = await tcb.functions.createFunctionTriggers(FUNCTION_NAME, [
+    { name: TRIGGER_NAME, type: 'timer', config: TRIGGER_CRON }
+  ])
+  console.log('triggerOn: 已创建触发器', TRIGGER_NAME)
+  return { action: 'on', result: res }
+}
+
+async function triggerOff() {
+  const tcb = new CloudBase({ envId: cloud.getWXContext().ENV })
+  try {
+    await tcb.functions.deleteFunctionTrigger(FUNCTION_NAME, TRIGGER_NAME)
+    console.log('triggerOff: 已删除触发器', TRIGGER_NAME)
+  } catch (e) {
+    // trigger 已不存在不算错误（多次 off / 自关闭重复调用）
+    console.warn('triggerOff: 删除失败（可能已不存在）:', String(e))
+  }
+  return { action: 'off', ok: true }
+}
+
+// ===== 原扫描发送逻辑（由 cron 触发） =====
+async function scanAndNotify() {
   const now = new Date()
   const expireBefore = new Date(now.getTime() - 25 * 3600 * 1000)
-  console.log('timer-notify 触发, 当前时间:', now.toISOString(), 'event:', JSON.stringify(event))
+  console.log('scanAndNotify 触发, 当前时间:', now.toISOString())
 
   try {
     // 1. 拿 access_token
@@ -118,8 +161,6 @@ exports.main = async (event, context) => {
         } else {
           failCount++
           console.error('send failed for timer', t._id, 'errcode:', sendRes.errcode, 'errmsg:', sendRes.errmsg)
-          // 这些错误码标记为已通知避免无限重试
-          // 43101 用户未订阅/拒绝；40037 模板ID错；41030 页面路径错；47003 模板参数不匹配；40013 AppID无效
           if ([43101, 40037, 41030, 47003, 40013, 200013].indexOf(sendRes.errcode) >= 0) {
             await db.collection('timers').doc(t._id).update({ data: { notified: true } })
           }
@@ -137,9 +178,20 @@ exports.main = async (event, context) => {
       .remove()
     console.log('清理过期记录:', rmStats.removed)
 
-    return { sent: sentCount, failed: failCount, scanned: due.length }
+    // 5. 【自关闭检查】若无任何未通知记录，则删除触发器（双层保险的云端侧）
+    const { total: pendingCount } = await db.collection('timers')
+      .where({ notified: false })
+      .count()
+    if (pendingCount === 0) {
+      console.log('自关闭检查: 无未通知记录，关闭触发器')
+      try { await triggerOff() } catch (e) { console.warn('自关闭失败:', String(e)) }
+    } else {
+      console.log('自关闭检查: 仍有', pendingCount, '条未通知记录，保留触发器')
+    }
+
+    return { sent: sentCount, failed: failCount, scanned: due.length, pending: pendingCount }
   } catch (err) {
-    console.error('timer-notify error:', err)
+    console.error('scanAndNotify error:', err)
     return { error: 'internal-error', message: String(err) }
   }
 }
