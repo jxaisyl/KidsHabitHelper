@@ -20,10 +20,13 @@ const SECRET = process.env.WX_APP_SECRET || 'YOUR_APP_SECRET_HERE'
 const TEMPLATE_ID = '5nNhcgrDVmqgipdKeZqfHH92nzqYchJK5T6oLG99Z00'
 
 // 微信 time 类型字段要求 YYYY-MM-DD HH:mm:ss 格式（不接受 ISO）
+// 注意：云函数服务器时区是 UTC，必须手动按 UTC+8 取北京时间字段，
+// 否则 getHours() 会返回 UTC 小时（差 8 小时）
 function formatTime(iso) {
   var d = new Date(iso)
+  var beijing = new Date(d.getTime() + 8 * 3600 * 1000)
   function p(n) { return n < 10 ? '0' + n : '' + n }
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds())
+  return beijing.getUTCFullYear() + '-' + p(beijing.getUTCMonth() + 1) + '-' + p(beijing.getUTCDate()) + ' ' + p(beijing.getUTCHours()) + ':' + p(beijing.getUTCMinutes()) + ':' + p(beijing.getUTCSeconds())
 }
 
 // 简单的 HTTPS GET/POST 工具（用内置 https 模块，不需要额外依赖）
