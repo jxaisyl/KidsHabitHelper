@@ -42,6 +42,7 @@
       <view wx:for="{{members}}" wx:key="openid" class="member-row">
         <text class="member-name">{{item.nickname || '未命名成员'}}</text>
         <text class="member-role">{{item.role === 'owner' ? '创建者' : '成员'}}</text>
+        <text wx:if="{{item.openid === currentOpenid}}" class="link" bindtap="onTapEditOwnNickname">编辑</text>
         <text wx:if="{{isOwner && item.role !== 'owner'}}"
               class="link danger"
               bindtap="onKick"
@@ -92,6 +93,19 @@
       <view class="modal-actions">
         <button bindtap="onCancelRename">取消</button>
         <button type="primary" bindtap="onConfirmRename">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- edit nickname modal -->
+  <view wx:if="{{showNicknameModal}}" class="modal-mask">
+    <view class="modal">
+      <view class="modal-title">修改我的称呼</view>
+      <input class="modal-input" placeholder="如：爸爸/妈妈/爷爷"
+             value="{{nicknameInput}}" bindinput="onNicknameInput" maxlength="20" />
+      <view class="modal-actions">
+        <button bindtap="onCancelNickname">取消</button>
+        <button type="primary" bindtap="onConfirmNickname" loading="{{submitting}}">确定</button>
       </view>
     </view>
   </view>

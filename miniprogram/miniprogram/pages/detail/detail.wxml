@@ -118,6 +118,7 @@
       <view class="flex-between">
         <view class="record-info">
           <text class="record-rule">{{item.ruleIcon}} {{item.ruleName}}</text>
+          <text class="record-creator text-secondary">记录人：{{item.creatorName}}</text>
         </view>
         <view class="flex-row">
           <text class="record-minutes {{item.minutesChange >= 0 ? 'text-success' : 'text-danger'}}">

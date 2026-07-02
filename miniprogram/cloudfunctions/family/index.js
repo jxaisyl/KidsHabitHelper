@@ -48,6 +48,7 @@ exports.main = async (event, context) => {
     kick: kick,
     transfer: transfer,
     rename: rename,
+    updateNickname: updateNickname,
     dissolve: dissolve
   }
 
@@ -275,6 +276,33 @@ async function rename({ event, openid }) {
 
   await db.collection('families').doc(family._id).update({
     data: { name: name }
+  })
+  return { ok: true }
+}
+
+async function updateNickname({ event, openid }) {
+  const nickname = normalizeFamilyName(event.nickname)
+  if (!nickname) return { error: 'invalid-name', message: '请输入称呼' }
+
+  const families = await findFamiliesByOpenid(openid)
+  if (families.length === 0) {
+    return { error: 'not-in-family', message: errorMessages['not-in-family'] }
+  }
+  const family = families[0]
+
+  // Read-then-write: consistent with transfer/removeMember, acceptable for <=6 members
+  let found = false
+  const newMembers = (family.members || []).map(function (m) {
+    if (m.openid === openid) {
+      found = true
+      return Object.assign({}, m, { nickname: nickname })
+    }
+    return m
+  })
+  if (!found) return { error: 'not-member', message: errorMessages['not-member'] }
+
+  await db.collection('families').doc(family._id).update({
+    data: { members: newMembers }
   })
   return { ok: true }
 }

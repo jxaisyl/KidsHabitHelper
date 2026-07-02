@@ -72,6 +72,7 @@
         <view class="record-left">
           <text class="record-date">{{item.createdAt}}</text>
           <text class="record-rule-name">{{item.ruleName || '自定义'}}</text>
+          <text class="record-creator text-secondary">记录人：{{item.creatorName}}</text>
         </view>
         <text class="record-val {{item.minutesChange >= 0 ? 'text-success' : 'text-danger'}}">
           {{item.minutesChange >= 0 ? '+' : ''}}{{item.minutesChange}} 分钟

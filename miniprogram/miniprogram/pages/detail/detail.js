@@ -72,11 +72,20 @@ Page({
       .orderBy('createdAt', 'desc')
       .get()
 
-    Promise.all([childPromise, rulesPromise, recordsPromise])
+    var familyPromise = db.collection('families').doc(familyId).get()
+
+    Promise.all([childPromise, rulesPromise, recordsPromise, familyPromise])
       .then(function (results) {
         var child = results[0].data
         var rules = results[1].data
         var todayRecords = results[2].data
+
+        var memberMap = {}
+        var familyData = (results[3] && results[3].data) || {}
+        var members = familyData.members || []
+        members.forEach(function (m) {
+          memberMap[m.openid] = m.nickname || '未命名成员'
+        })
 
         var todayTotal = 0
         var ruleMap = {}
@@ -85,6 +94,7 @@ Page({
           todayTotal += r.minutesChange || 0
           r.ruleName = r.ruleId && ruleMap[r.ruleId] ? ruleMap[r.ruleId].name : '自定义'
           r.ruleIcon = r.ruleId && ruleMap[r.ruleId] ? ruleMap[r.ruleId].icon : '📝'
+          r.creatorName = memberMap[r.createdBy] || '未知'
         })
 
         that.setData({

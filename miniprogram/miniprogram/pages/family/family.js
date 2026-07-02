@@ -14,6 +14,8 @@ Page({
     showJoinModal: false,
     showRenameModal: false,
     showTransferModal: false,
+    showNicknameModal: false,
+    nicknameInput: '',
     newFamilyName: '',
     inviteCodeInput: '',
     renameInput: '',
@@ -298,6 +300,50 @@ Page({
   },
   onCancelRename: function () {
     this.setData({ showRenameModal: false })
+  },
+
+  // edit own nickname
+  onTapEditOwnNickname: function () {
+    var that = this
+    var me = (that.data.members || []).filter(function (m) { return m.openid === app.globalData.openid })[0]
+    that.setData({
+      showNicknameModal: true,
+      nicknameInput: (me && me.nickname) || ''
+    })
+  },
+  onNicknameInput: function (e) {
+    this.setData({ nicknameInput: e.detail.value })
+  },
+  onConfirmNickname: function () {
+    var that = this
+    if (that.data.submitting) return
+    var nickname = (that.data.nicknameInput || '').trim()
+    if (!nickname) {
+      wx.showToast({ title: '请输入称呼', icon: 'none' })
+      return
+    }
+    that.setData({ submitting: true })
+    wx.cloud.callFunction({
+      name: 'family',
+      data: { action: 'updateNickname', nickname: nickname }
+    }).then(function (res) {
+      var result = res.result || {}
+      if (result.error) {
+        wx.showToast({ title: result.message || '修改失败', icon: 'none' })
+        that.setData({ submitting: false })
+        return
+      }
+      wx.showToast({ title: '已修改', icon: 'success' })
+      that.setData({ showNicknameModal: false, submitting: false })
+      that.loadFamily()
+    }).catch(function (err) {
+      console.error('updateNickname failed', err)
+      wx.showToast({ title: '修改失败', icon: 'none' })
+      that.setData({ submitting: false })
+    })
+  },
+  onCancelNickname: function () {
+    this.setData({ showNicknameModal: false })
   },
 
   // transfer ownership

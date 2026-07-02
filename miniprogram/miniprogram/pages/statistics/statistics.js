@@ -153,7 +153,9 @@ Page({
       .where({ familyId: familyId })
       .get()
 
-    Promise.all([summaryPromise, dailyAggPromise, recordsPromise, rulesPromise])
+    var familyPromise = db.collection('families').doc(familyId).get()
+
+    Promise.all([summaryPromise, dailyAggPromise, recordsPromise, rulesPromise, familyPromise])
       .then(function (results) {
         var summaryRow = (results[0].list && results[0].list[0]) || {}
         var totalMinutes = summaryRow.totalMinutes || 0
@@ -177,8 +179,15 @@ Page({
         var records = results[2].data || []
         var ruleMap = {}
         results[3].data.forEach(function (r) { ruleMap[r._id] = r })
+        var memberMap = {}
+        var familyData = (results[4] && results[4].data) || {}
+        var members = familyData.members || []
+        members.forEach(function (m) {
+          memberMap[m.openid] = m.nickname || '未命名成员'
+        })
         records.forEach(function (r) {
           r.ruleName = r.ruleId && ruleMap[r.ruleId] ? ruleMap[r.ruleId].name : '自定义'
+          r.creatorName = memberMap[r.createdBy] || '未知'
         })
 
         var dayCount = that.data.dateRange === 'week' ? 7 :

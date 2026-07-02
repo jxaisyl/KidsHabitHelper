@@ -109,6 +109,12 @@
   margin-top: 4rpx;
 }
 
+.record-creator {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+}
+
 .record-val {
   font-size: 30rpx;
   font-weight: bold;

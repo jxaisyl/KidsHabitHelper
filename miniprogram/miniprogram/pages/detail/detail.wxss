@@ -178,6 +178,12 @@
   color: var(--text-primary);
 }
 
+.record-creator {
+  font-size: 22rpx;
+  color: var(--text-secondary);
+  margin-top: 4rpx;
+}
+
 .record-time {
   font-size: 22rpx;
   margin-top: 4rpx;
