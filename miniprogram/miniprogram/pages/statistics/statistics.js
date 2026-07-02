@@ -102,71 +102,97 @@ Page({
 
     var startISO = that.data.startDate + 'T00:00:00.000Z'
     var endISO = that.data.endDate + 'T23:59:59.999Z'
+    var matchExpr = {
+      userId: openid,
+      childId: that.data.selectedChildId,
+      createdAt: _.gte(startISO).and(_.lte(endISO))
+    }
+    var $ = db.command.aggregate
 
-    db.collection('records')
-      .where({
-        userId: openid,
-        childId: that.data.selectedChildId,
-        createdAt: _.gte(startISO).and(_.lte(endISO))
+    // 服务端聚合：汇总卡片数据（总积分、正负次数），绕开 db.get() 默认 20 条上限
+    var summaryPromise = db.collection('records').aggregate()
+      .match(matchExpr)
+      .group({
+        _id: null,
+        totalMinutes: $.sum('$minutesChange'),
+        positiveCount: $.sum($.cond({
+          if: $.gte(['$minutesChange', 0]),
+          then: 1,
+          else: 0
+        })),
+        negativeCount: $.sum($.cond({
+          if: $.lt(['$minutesChange', 0]),
+          then: 1,
+          else: 0
+        }))
       })
-      .orderBy('createdAt', 'desc')
-      .get()
-      .then(function (res) {
-        var records = res.data
-        var totalMinutes = 0
-        var positiveCount = 0
-        var negativeCount = 0
+      .end()
 
+    // 服务端聚合：按日汇总，用于趋势图（同样绕开 20 条上限）
+    var dailyAggPromise = db.collection('records').aggregate()
+      .match(matchExpr)
+      .group({
+        _id: $.substrCP(['$createdAt', 0, 10]),
+        total: $.sum('$minutesChange')
+      })
+      .end()
+
+    // 详细记录列表：仅用于展示，限制 100 条（统计数值仍由上面聚合保证准确）
+    var recordsPromise = db.collection('records')
+      .where(matchExpr)
+      .orderBy('createdAt', 'desc')
+      .limit(100)
+      .get()
+
+    var rulesPromise = db.collection('rules')
+      .where({ userId: openid })
+      .get()
+
+    Promise.all([summaryPromise, dailyAggPromise, recordsPromise, rulesPromise])
+      .then(function (results) {
+        var summaryRow = (results[0].list && results[0].list[0]) || {}
+        var totalMinutes = summaryRow.totalMinutes || 0
+        var positiveCount = summaryRow.positiveCount || 0
+        var negativeCount = summaryRow.negativeCount || 0
+
+        var dailyMap = {}
+        var dailyList = (results[1] && results[1].list) || []
+        dailyList.forEach(function (item) {
+          if (item._id) dailyMap[item._id] = item.total || 0
+        })
+        var dailyData = []
+        var cur = new Date(that.data.startDate + 'T00:00:00')
+        var endDate = new Date(that.data.endDate + 'T00:00:00')
+        while (cur <= endDate) {
+          var ds = util.formatDate(cur)
+          dailyData.push({ date: ds, total: dailyMap[ds] || 0 })
+          cur.setDate(cur.getDate() + 1)
+        }
+
+        var records = results[2].data || []
+        var ruleMap = {}
+        results[3].data.forEach(function (r) { ruleMap[r._id] = r })
         records.forEach(function (r) {
-          totalMinutes += r.minutesChange || 0
-          if (r.minutesChange >= 0) positiveCount++
-          else negativeCount++
+          r.ruleName = r.ruleId && ruleMap[r.ruleId] ? ruleMap[r.ruleId].name : '自定义'
         })
 
-        return db.collection('rules')
-          .where({ userId: openid })
-          .get()
-          .then(function (rulesRes) {
-            var ruleMap = {}
-            rulesRes.data.forEach(function (r) { ruleMap[r._id] = r })
-            records.forEach(function (r) {
-              r.ruleName = r.ruleId && ruleMap[r.ruleId] ? ruleMap[r.ruleId].name : '自定义'
-            })
+        var dayCount = that.data.dateRange === 'week' ? 7 :
+                       that.data.dateRange === 'month' ? 30 : 90
 
-            var dayCount = that.data.dateRange === 'week' ? 7 :
-                           that.data.dateRange === 'month' ? 30 : 90
-
-            // 按日汇总
-            var dailyMap = {}
-            records.forEach(function (r) {
-              var date = (r.createdAt || '').substring(0, 10)
-              if (!dailyMap[date]) dailyMap[date] = 0
-              dailyMap[date] += r.minutesChange || 0
-            })
-            var dailyData = []
-            var cur = new Date(that.data.startDate + 'T00:00:00')
-            var endDate = new Date(that.data.endDate + 'T00:00:00')
-            while (cur <= endDate) {
-              var ds = util.formatDate(cur)
-              dailyData.push({ date: ds, total: dailyMap[ds] || 0 })
-              cur.setDate(cur.getDate() + 1)
-            }
-
-            that.setData({
-              records: records,
-              dailyData: dailyData,
-              summary: {
-                totalMinutes: totalMinutes,
-                positiveCount: positiveCount,
-                negativeCount: negativeCount,
-                dailyAvg: Math.round(totalMinutes / dayCount)
-              },
-              loading: false,
-              isEmpty: records.length === 0
-            }, function () {
-              that.drawChart()
-            })
-          })
+        that.setData({
+          records: records,
+          dailyData: dailyData,
+          summary: {
+            totalMinutes: totalMinutes,
+            positiveCount: positiveCount,
+            negativeCount: negativeCount,
+            dailyAvg: totalMinutes === 0 ? 0 : Math.round(totalMinutes / dayCount)
+          },
+          loading: false,
+          isEmpty: records.length === 0
+        }, function () {
+          that.drawChart()
+        })
       })
       .catch(function (err) {
         console.error('加载统计数据失败', err)

@@ -53,15 +53,21 @@ Page({
       .then(function (childrenRes) {
         var children = childrenRes.data
 
-        return db.collection('records')
-          .where({ userId: openid })
-          .field({ childId: true, minutesChange: true })
-          .get()
-          .then(function (recordsRes) {
+        // 服务端聚合求每个孩子的余额，绕开 db.get() 默认 20 条上限
+        // 修复"首页余额不随规则打卡变化"以及"与统计数据不一致"的根因
+        var $ = db.command.aggregate
+        return db.collection('records').aggregate()
+          .match({ userId: openid })
+          .group({
+            _id: '$childId',
+            balance: $.sum('$minutesChange')
+          })
+          .end()
+          .then(function (aggRes) {
             var balanceMap = {}
-            recordsRes.data.forEach(function (r) {
-              if (!balanceMap[r.childId]) balanceMap[r.childId] = 0
-              balanceMap[r.childId] += r.minutesChange || 0
+            var list = (aggRes && aggRes.list) || []
+            list.forEach(function (item) {
+              balanceMap[item._id] = item.balance || 0
             })
 
             children.forEach(function (c) {
@@ -136,15 +142,20 @@ Page({
     var that = this
     var openid = app.globalData.openid
 
-    db.collection('records')
-      .where({ userId: openid, childId: childId })
-      .get()
-      .then(function (res) {
-        var promises = res.data.map(function (r) {
-          return db.collection('records').doc(r._id).remove()
+    // 客户端 where().remove() 单次最多删 20 条，循环到清空
+    function deleteAllRecords() {
+      return db.collection('records')
+        .where({ userId: openid, childId: childId })
+        .limit(20)
+        .remove()
+        .then(function (res) {
+          var removed = (res.stats && res.stats.removed) || 0
+          if (removed === 0) return Promise.resolve()
+          return deleteAllRecords()
         })
-        return Promise.all(promises)
-      })
+    }
+
+    deleteAllRecords()
       .then(function () {
         return db.collection('children').doc(childId).remove()
       })
