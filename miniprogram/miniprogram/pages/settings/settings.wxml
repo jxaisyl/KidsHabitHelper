@@ -1,4 +1,19 @@
 <view class="container">
+  <!-- 家庭 -->
+  <view class="section-title mb-20">
+    <text class="section-text">家庭</text>
+  </view>
+  <view class="card">
+    <view class="setting-item flex-between" bindtap="onGoFamily">
+      <view class="flex-row">
+        <text class="setting-icon">👪</text>
+        <text wx:if="{{familyName}}">{{familyName}} · {{familyMemberCount}}人</text>
+        <text wx:else class="text-secondary">未加入家庭</text>
+      </view>
+      <text class="text-secondary">▸</text>
+    </view>
+  </view>
+
   <!-- 数据统计 -->
   <view class="section-title mb-20">
     <text class="section-text">数据概览</text>
