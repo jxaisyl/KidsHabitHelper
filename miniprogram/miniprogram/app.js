@@ -13,8 +13,31 @@ App({
     // 允许在静音模式下播放提示音（计时结束必须响）
     wx.setInnerAudioOption({ obeyMuteSwitch: false })
 
+    this._checkUpdate()
     this.getOpenId()
     this._startTimerWatch()
+  },
+
+  // 体验版/正式版：检测到新版本时提示用户重启拉取最新代码
+  _checkUpdate: function () {
+    if (!wx.canIUse('getUpdateManager')) return
+    var updateManager = wx.getUpdateManager()
+    updateManager.onUpdateReady(function () {
+      wx.showModal({
+        title: '更新提示',
+        content: '新版本已经准备好，是否重启应用？',
+        success: function (res) {
+          if (res.confirm) updateManager.applyUpdate()
+        }
+      })
+    })
+    updateManager.onUpdateFailed(function () {
+      wx.showModal({
+        title: '更新失败',
+        content: '请删除小程序后重新扫码打开',
+        showCancel: false
+      })
+    })
   },
 
   onShow: function () {
