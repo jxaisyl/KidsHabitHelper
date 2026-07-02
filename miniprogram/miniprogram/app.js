@@ -148,13 +148,39 @@ App({
       name: 'login',
       data: {}
     }).then(function (res) {
-      that.globalData.openid = res.result.openid
+      var result = res.result || {}
+      that.globalData.openid = result.openid
+      that.globalData.familyId = result.familyId || null
+      that.globalData._bootstrapLoaded = true
     }).catch(function (err) {
       console.error('获取 openid 失败', err)
     })
   },
 
+  // Pages call this to wait for openid + familyId before querying.
+  // Usage: app.ready().then(function() { ... })
+  ready: function () {
+    var that = this
+    if (that.globalData._bootstrapLoaded) return Promise.resolve()
+    return new Promise(function (resolve) {
+      var elapsed = 0
+      var timer = setInterval(function () {
+        if (that.globalData._bootstrapLoaded) {
+          clearInterval(timer)
+          resolve()
+        } else if (elapsed >= 5000) {
+          // Give up after 5s — pages will handle null openid themselves
+          clearInterval(timer)
+          resolve()
+        }
+        elapsed += 200
+      }, 200)
+    })
+  },
+
   globalData: {
-    openid: null
+    openid: null,
+    familyId: null,
+    _bootstrapLoaded: false
   }
 })
