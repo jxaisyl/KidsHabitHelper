@@ -48,12 +48,16 @@ Page({
 
   loadChildData: function () {
     var that = this
-    var openid = app.globalData.openid
+    var familyId = app.globalData.familyId
+    if (!familyId) {
+      wx.redirectTo({ url: '/pages/family/family' })
+      return
+    }
     that.setData({ loading: true })
 
     var childPromise = db.collection('children').doc(that.data.childId).get()
     var rulesPromise = db.collection('rules')
-      .where({ userId: openid })
+      .where({ familyId: familyId })
       .orderBy('minutesChange', 'desc')
       .get()
 
@@ -61,7 +65,7 @@ Page({
     var todayEnd = that.data.today + 'T23:59:59.999Z'
     var recordsPromise = db.collection('records')
       .where({
-        userId: openid,
+        familyId: familyId,
         childId: that.data.childId,
         createdAt: db.command.gte(todayStart).and(db.command.lte(todayEnd))
       })
@@ -115,11 +119,13 @@ Page({
     }
 
     var openid = app.globalData.openid
+    var familyId = app.globalData.familyId
     that.setData({ submitting: true })
 
     db.collection('children').add({
       data: {
-        userId: openid,
+        familyId: familyId,
+        createdBy: openid,
         name: name,
         avatar: that.data.newChildAvatar || '👦',
         createdAt: new Date().toISOString(),
@@ -146,10 +152,12 @@ Page({
   addRecord: function (ruleId, minutesChange) {
     var that = this
     var openid = app.globalData.openid
+    var familyId = app.globalData.familyId
 
     db.collection('records').add({
       data: {
-        userId: openid,
+        familyId: familyId,
+        createdBy: openid,
         childId: that.data.childId,
         ruleId: ruleId,
         minutesChange: minutesChange,
