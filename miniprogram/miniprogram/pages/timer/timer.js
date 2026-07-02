@@ -48,10 +48,13 @@ Page({
 
   loadChildAndRules: function (childId) {
     var that = this
-    var openid = app.globalData.openid
+    var familyId = app.globalData.familyId
     var db = wx.cloud.database()
     var childP = db.collection('children').doc(childId).get()
-    var rulesP = db.collection('rules').where({ userId: openid }).orderBy('minutesChange', 'desc').get()
+    var rulesP = db.collection('rules')
+      .where({ familyId: familyId })
+      .orderBy('minutesChange', 'desc')
+      .get()
     Promise.all([childP, rulesP]).then(function (res) {
       that.setData({ child: res[0].data, rules: res[1].data })
       that._loaded = true
@@ -128,7 +131,8 @@ Page({
           var db = wx.cloud.database()
           db.collection('timers').add({
             data: {
-              userId: app.globalData.openid,
+              familyId: app.globalData.familyId,
+              createdBy: app.globalData.openid,
               childId: saved.childId,
               childName: saved.childName,
               ruleId: saved.ruleId,
