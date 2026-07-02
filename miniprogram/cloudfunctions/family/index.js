@@ -2,7 +2,6 @@ const cloud = require('wx-server-sdk')
 const {
   generateInviteCode,
   generateInviteCodeExpiry,
-  isInviteValid,
   isOwner,
   isMember,
   memberCount,
@@ -115,8 +114,19 @@ async function migrateLegacyData(openid, familyId) {
 
 async function create({ event, openid }) {
   const existingFamilies = await findFamiliesByOpenid(openid)
+
+  // Idempotent recovery: spec says "再次调用时检查是否已存在家庭，是则只跑剩余数据补扫"。
+  // If the user already has a family (e.g. previous create succeeded but migration
+  // partially failed), retry the remaining migration instead of erroring out.
   if (existingFamilies.length > 0) {
-    return { error: 'already-in-family', message: errorMessages['already-in-family'] }
+    const existing = existingFamilies[0]
+    try {
+      const migration = await migrateLegacyData(openid, existing._id)
+      return { ok: true, familyId: existing._id, migrated: migration, recovered: true }
+    } catch (err) {
+      console.error('recovery migration failed:', err)
+      return { error: 'migration-failed', message: errorMessages['migration-failed'], familyId: existing._id }
+    }
   }
 
   const name = normalizeFamilyName(event.name) || '我们家'
