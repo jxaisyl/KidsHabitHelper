@@ -35,15 +35,20 @@ Page({
 
   loadChildren: function () {
     var that = this
-    var openid = app.globalData.openid
 
-    if (!openid) {
+    if (!app.globalData._bootstrapLoaded) {
       setTimeout(function () { that.loadChildren() }, 500)
       return
     }
 
+    var familyId = app.globalData.familyId
+    if (!familyId) {
+      wx.redirectTo({ url: '/pages/family/family' })
+      return
+    }
+
     db.collection('children')
-      .where({ userId: openid })
+      .where({ familyId: familyId })
       .orderBy('createdAt', 'asc')
       .get()
       .then(function (res) {
@@ -95,15 +100,15 @@ Page({
 
   loadStatistics: function () {
     var that = this
-    var openid = app.globalData.openid
-    if (!that.data.selectedChildId || !openid) return
+    if (!that.data.selectedChildId || !app.globalData.familyId) return
 
     that.setData({ loading: true })
 
+    var familyId = app.globalData.familyId
     var startISO = that.data.startDate + 'T00:00:00.000Z'
     var endISO = that.data.endDate + 'T23:59:59.999Z'
     var matchExpr = {
-      userId: openid,
+      familyId: familyId,
       childId: that.data.selectedChildId,
       createdAt: _.gte(startISO).and(_.lte(endISO))
     }
@@ -145,7 +150,7 @@ Page({
       .get()
 
     var rulesPromise = db.collection('rules')
-      .where({ userId: openid })
+      .where({ familyId: familyId })
       .get()
 
     Promise.all([summaryPromise, dailyAggPromise, recordsPromise, rulesPromise])
