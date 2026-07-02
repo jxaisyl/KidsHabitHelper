@@ -26,11 +26,23 @@ exports.main = async (event, context) => {
     return { token: user._id, uid: user._id }
   }
 
-  // 小程序端 callFunction — 返回 openid
+  // 小程序端 callFunction — 返回 openid + familyId（若有）
   const wxContext = cloud.getWXContext()
+  let familyId = null
+  try {
+    const { data } = await db.collection('families')
+      .where({ 'members.openid': wxContext.OPENID })
+      .limit(1)
+      .get()
+    if (data.length > 0) familyId = data[0]._id
+  } catch (e) {
+    // families collection might not exist yet for first-time users
+    console.warn('query families failed:', e)
+  }
   return {
     openid: wxContext.OPENID,
     appid: wxContext.APPID,
-    unionid: wxContext.UNIONID
+    unionid: wxContext.UNIONID,
+    familyId: familyId
   }
 }
