@@ -26,10 +26,9 @@ Page({
 
   loadChildren: function () {
     var that = this
-    var openid = app.globalData.openid
 
-    if (!openid) {
-      // 等待 openid，最多重试 10 次（5秒）
+    if (!app.globalData._bootstrapLoaded) {
+      // Wait for login cloud function to set openid + familyId
       if (!that._retryCount) that._retryCount = 0
       that._retryCount++
       if (that._retryCount > 10) {
@@ -41,23 +40,31 @@ Page({
       return Promise.resolve()
     }
 
+    // No family yet → force user to family center
+    if (!app.globalData.familyId) {
+      that.setData({ loading: false, isEmpty: true })
+      wx.redirectTo({ url: '/pages/family/family' })
+      return Promise.resolve()
+    }
+
+    var familyId = app.globalData.familyId
+
     // 已有数据时不显示加载状态，避免闪烁
     if (that.data.children.length === 0) {
       that.setData({ loading: true })
     }
 
     return db.collection('children')
-      .where({ userId: openid })
+      .where({ familyId: familyId })
       .orderBy('createdAt', 'asc')
       .get()
       .then(function (childrenRes) {
         var children = childrenRes.data
 
         // 服务端聚合求每个孩子的余额，绕开 db.get() 默认 20 条上限
-        // 修复"首页余额不随规则打卡变化"以及"与统计数据不一致"的根因
         var $ = db.command.aggregate
         return db.collection('records').aggregate()
-          .match({ userId: openid })
+          .match({ familyId: familyId })
           .group({
             _id: '$childId',
             balance: $.sum('$minutesChange')
@@ -140,12 +147,12 @@ Page({
 
   deleteChild: function (childId) {
     var that = this
-    var openid = app.globalData.openid
+    var familyId = app.globalData.familyId
 
     // 客户端 where().remove() 单次最多删 20 条，循环到清空
     function deleteAllRecords() {
       return db.collection('records')
-        .where({ userId: openid, childId: childId })
+        .where({ familyId: familyId, childId: childId })
         .limit(20)
         .remove()
         .then(function (res) {
