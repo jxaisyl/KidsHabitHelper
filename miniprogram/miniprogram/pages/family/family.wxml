@@ -1,0 +1,114 @@
+<view class="container">
+  <block wx:if="{{state === 'loading'}}">
+    <view class="loading">加载中…</view>
+  </block>
+
+  <block wx:elif="{{state === 'no-family'}}">
+    <view class="empty-state">
+      <view class="empty-icon">👨‍👩‍👧</view>
+      <view class="empty-title">你还没有家庭</view>
+      <view class="empty-desc">创建一个家庭，或输入家人给你的邀请码</view>
+      <button class="primary-btn" bindtap="onTapCreate">创建家庭</button>
+      <button class="secondary-btn" bindtap="onTapJoin">输入邀请码加入</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{state === 'in-family'}}">
+    <view class="section">
+      <view class="section-title">家庭信息</view>
+      <view class="row">
+        <text class="label">家庭名</text>
+        <text class="value">{{family.name}}</text>
+        <text wx:if="{{isOwner}}" class="link" bindtap="onTapRename">修改</text>
+      </view>
+      <view class="row">
+        <text class="label">我的身份</text>
+        <text class="value">{{isOwner ? '创建者' : '成员'}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{isOwner}}" class="section">
+      <view class="section-title">邀请码</view>
+      <view class="invite-row">
+        <text class="invite-code">{{inviteCode}}</text>
+        <text class="link" bindtap="onCopyInvite">复制</text>
+        <text class="link" bindtap="onRegenerateCode">刷新</text>
+      </view>
+      <view class="hint">把邀请码发给家人，对方在小程序里输入即可加入。24 小时内有效。</view>
+    </view>
+
+    <view class="section">
+      <view class="section-title">成员（{{members.length}}/6）</view>
+      <view wx:for="{{members}}" wx:key="openid" class="member-row">
+        <text class="member-name">{{item.nickname || '未命名成员'}}</text>
+        <text class="member-role">{{item.role === 'owner' ? '创建者' : '成员'}}</text>
+        <text wx:if="{{isOwner && item.role !== 'owner'}}"
+              class="link danger"
+              bindtap="onKick"
+              data-openid="{{item.openid}}"
+              data-nickname="{{item.nickname}}">移除</text>
+      </view>
+    </view>
+
+    <view class="section actions">
+      <button wx:if="{{isOwner}}" class="action-btn" bindtap="onTapTransfer">转让所有权</button>
+      <button wx:if="{{isOwner}}" class="action-btn danger" bindtap="onDissolve">解散家庭</button>
+      <button wx:if="{{!isOwner}}" class="action-btn danger" bindtap="onLeave">退出家庭</button>
+    </view>
+  </block>
+
+  <!-- create modal -->
+  <view wx:if="{{showCreateModal}}" class="modal-mask">
+    <view class="modal">
+      <view class="modal-title">创建家庭</view>
+      <input class="modal-input" placeholder="家庭名（如：我们家）"
+             value="{{newFamilyName}}" bindinput="onFamilyNameInput" maxlength="20" />
+      <view class="modal-actions">
+        <button bindtap="onCancelCreate">取消</button>
+        <button type="primary" bindtap="onConfirmCreate" loading="{{submitting}}">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- join modal -->
+  <view wx:if="{{showJoinModal}}" class="modal-mask">
+    <view class="modal">
+      <view class="modal-title">加入家庭</view>
+      <input class="modal-input" placeholder="6 位邀请码"
+             value="{{inviteCodeInput}}" bindinput="onInviteInput" maxlength="6" />
+      <view class="modal-actions">
+        <button bindtap="onCancelJoin">取消</button>
+        <button type="primary" bindtap="onConfirmJoin" loading="{{submitting}}">加入</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- rename modal -->
+  <view wx:if="{{showRenameModal}}" class="modal-mask">
+    <view class="modal">
+      <view class="modal-title">修改家庭名</view>
+      <input class="modal-input" placeholder="家庭名"
+             value="{{renameInput}}" bindinput="onRenameInput" maxlength="20" />
+      <view class="modal-actions">
+        <button bindtap="onCancelRename">取消</button>
+        <button type="primary" bindtap="onConfirmRename">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- transfer modal -->
+  <view wx:if="{{showTransferModal}}" class="modal-mask">
+    <view class="modal">
+      <view class="modal-title">转让所有权</view>
+      <picker bindchange="onTransferPick" range="{{transferCandidates}}" range-key="nickname">
+        <view class="picker">
+          {{transferTargetOpenid ? '已选择成员' : '点击选择新创建者'}}
+        </view>
+      </picker>
+      <view class="modal-actions">
+        <button bindtap="onCancelTransfer">取消</button>
+        <button type="primary" bindtap="onConfirmTransfer">转让</button>
+      </view>
+    </view>
+  </view>
+</view>
