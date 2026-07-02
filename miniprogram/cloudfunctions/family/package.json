@@ -1,0 +1,15 @@
+{
+  "name": "family",
+  "version": "1.0.0",
+  "description": "家庭管理云函数 - 创建/加入/退出/转让/解散",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
