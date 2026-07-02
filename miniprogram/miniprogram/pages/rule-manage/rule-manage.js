@@ -27,16 +27,21 @@ Page({
 
   loadRules: function () {
     var that = this
-    var openid = app.globalData.openid
 
-    if (!openid) {
+    if (!app.globalData._bootstrapLoaded) {
       setTimeout(function () { that.loadRules() }, 500)
+      return
+    }
+
+    var familyId = app.globalData.familyId
+    if (!familyId) {
+      wx.redirectTo({ url: '/pages/family/family' })
       return
     }
 
     that.setData({ loading: true })
     db.collection('rules')
-      .where({ userId: openid })
+      .where({ familyId: familyId })
       .orderBy('minutesChange', 'desc')
       .get()
       .then(function (res) {
@@ -106,7 +111,6 @@ Page({
 
   onSubmitForm: function () {
     var that = this
-    var openid = app.globalData.openid
     var name = that.data.formName.trim()
     var absMinutes = parseInt(that.data.formAbsMinutes)
     var minutes = absMinutes * that.data.formSign
@@ -144,7 +148,8 @@ Page({
     } else {
       db.collection('rules').add({
         data: {
-          userId: openid,
+          familyId: app.globalData.familyId,
+          createdBy: app.globalData.openid,
           name: name,
           minutesChange: minutes,
           icon: that.data.formIcon || '✅',
