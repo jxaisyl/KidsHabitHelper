@@ -5,6 +5,8 @@ Page({
   data: {
     version: '1.0.0',
     openid: '',
+    familyName: '',
+    familyMemberCount: 0,
     childCount: 0,
     ruleCount: 0,
     recordCount: 0,
@@ -22,19 +24,38 @@ Page({
   loadStats: function () {
     var that = this
     var openid = app.globalData.openid
-    if (!openid) return
+    var familyId = app.globalData.familyId
+    if (!openid || !familyId) return
 
-    Promise.all([
-      db.collection('children').where({ userId: openid }).count(),
-      db.collection('rules').where({ userId: openid }).count(),
-      db.collection('records').where({ userId: openid }).count()
-    ]).then(function (results) {
+    var familyPromise = db.collection('families').doc(familyId).get()
+    var statsPromises = Promise.all([
+      db.collection('children').where({ familyId: familyId }).count(),
+      db.collection('rules').where({ familyId: familyId }).count(),
+      db.collection('records').where({ familyId: familyId }).count()
+    ])
+
+    familyPromise.then(function (res) {
+      var family = res.data
+      that.setData({
+        familyName: family.name || '',
+        familyMemberCount: (family.members || []).length
+      })
+    }).catch(function () {})
+
+    statsPromises.then(function (results) {
       that.setData({
         childCount: results[0].total,
         ruleCount: results[1].total,
         recordCount: results[2].total
       })
     }).catch(function () {})
+  },
+
+  // 跳转到家庭管理
+  onGoFamily: function () {
+    wx.navigateTo({
+      url: '/pages/family/family'
+    })
   },
 
   // 跳转到规则管理
