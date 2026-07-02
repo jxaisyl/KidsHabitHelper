@@ -54,3 +54,7 @@ app.*.map.json
 
 # Superpowers
 .superpowers/
+
+# Node (cloud functions)
+node_modules/
+miniprogram/cloudfunctions/*/package-lock.json
