@@ -1,26 +1,51 @@
 /* app.wxss - 全局样式 */
 
-/* 青色主色调，与 Flutter 应用保持一致 */
 page {
-  --primary-color: #009688;
-  --primary-light: #4DB6AC;
-  --primary-dark: #00796B;
-  --accent-color: #FF9800;
-  --accent-light: #FFB74D;
+  /* === Brand & semantic colors === */
+  --primary: #FF6B9D;
+  --primary-dark: #D6477D;
 
-  --text-primary: #212121;
-  --text-secondary: #757575;
-  --text-hint: #BDBDBD;
+  --reward: #7ED957;
+  --reward-dark: #57A83B;
 
-  --bg-color: #F5F5F5;
+  --penalty: #FFA63D;
+  --penalty-dark: #D67E1E;
+
+  --accent: #FFD23F;
+  --accent-dark: #C9A916;
+
+  --danger: #FF5C5C;
+  --danger-dark: #D83838;
+
+  /* === Neutrals === */
+  --bg: #FFF0F4;
   --card-bg: #FFFFFF;
-  --divider-color: #E0E0E0;
+  --text-primary: #333333;
+  --text-secondary: #888888;
+  --text-hint: #BDBDBD;
+  --divider: #FFE5EE;
+  --card-border: #FFD23F;
 
-  --danger-color: #F44336;
-  --success-color: #4CAF50;
-  --warning-color: #FF9800;
+  /* === Radii === */
+  --r-sm: 12rpx;
+  --r-md: 18rpx;
+  --r-lg: 24rpx;
+  --r-xl: 32rpx;
+  --r-pill: 999rpx;
 
-  background-color: var(--bg-color);
+  /* === Shadows (hard-offset sticker style) === */
+  --shadow-sticker: 0 4rpx 0 var(--accent-dark);
+  --shadow-btn-primary: 0 4rpx 0 var(--primary-dark);
+  --shadow-btn-reward: 0 3rpx 0 var(--reward-dark);
+  --shadow-btn-penalty: 0 3rpx 0 var(--penalty-dark);
+  --shadow-btn-danger: 0 4rpx 0 var(--danger-dark);
+  --shadow-soft: 0 6rpx 16rpx rgba(255, 107, 157, 0.12);
+
+  /* === Borders === */
+  --bw-card: 3rpx;
+  --bw-btn: 3rpx;
+
+  background-color: var(--bg);
   color: var(--text-primary);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 28rpx;
