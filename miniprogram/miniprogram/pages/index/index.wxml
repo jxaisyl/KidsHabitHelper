@@ -22,7 +22,7 @@
     >
       <view class="child-header flex-between">
         <view class="child-info flex-row">
-          <view class="child-avatar flex-center">
+          <view class="child-avatar {{item.balance > 0 ? 'avatar-positive' : item.balance < 0 ? 'avatar-negative' : ''}}">
             <text class="avatar-text">{{item.avatar || item.name[0]}}</text>
           </view>
           <view class="child-name-wrap">
@@ -31,8 +31,8 @@
         </view>
         <view class="child-balance">
           <text class="balance-label">余额</text>
-          <text class="balance-value {{item.balance >= 0 ? 'text-success' : 'text-danger'}}">
-            {{item.balance >= 0 ? '+' : ''}}{{item.balance}} 分钟
+          <text class="balance-badge {{item.balance >= 0 ? 'badge-positive' : 'badge-negative'}}">
+            {{item.balance >= 0 ? '+' : ''}}{{item.balance}}
           </text>
         </view>
       </view>
@@ -46,9 +46,9 @@
   </view>
 
   <view class="empty-state" wx:if="{{isEmpty && !loading}}">
-    <text class="empty-icon">👦👧</text>
-    <text class="empty-text">还没有添加孩子</text>
-    <text class="empty-text">点击下方按钮添加第一个孩子吧</text>
+    <view class="candy-empty-circle">👦👧</view>
+    <text class="candy-empty-title">还没有添加孩子</text>
+    <text class="candy-empty-text">添加后就能记录每天的奖励和扣减</text>
   </view>
 
   <view class="add-btn-wrap">

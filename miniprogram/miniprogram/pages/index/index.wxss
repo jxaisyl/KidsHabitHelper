@@ -10,7 +10,7 @@
 
 .title-text {
   font-size: 40rpx;
-  font-weight: bold;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
@@ -20,12 +20,11 @@
 
 /* 孩子卡片 */
 .child-card {
-  transition: all 0.2s ease;
+  transition: transform 0.12s;
 }
 
 .child-card:active {
   transform: scale(0.98);
-  opacity: 0.9;
 }
 
 .child-header {
@@ -40,14 +39,29 @@
   width: 80rpx;
   height: 80rpx;
   border-radius: 50%;
-  background-color: var(--primary-light);
+  background-color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #FFFFFF;
+  box-shadow: 0 4rpx 0 var(--primary-dark);
   margin-right: 20rpx;
+}
+
+.child-avatar.avatar-positive {
+  background-color: var(--reward);
+  box-shadow: 0 4rpx 0 var(--reward-dark);
+}
+
+.child-avatar.avatar-negative {
+  background-color: var(--penalty);
+  box-shadow: 0 4rpx 0 var(--penalty-dark);
 }
 
 .avatar-text {
   font-size: 36rpx;
   color: #FFFFFF;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .child-name-wrap {
@@ -57,7 +71,7 @@
 
 .child-name {
   font-size: 32rpx;
-  font-weight: bold;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
@@ -75,12 +89,27 @@
 .balance-label {
   font-size: 22rpx;
   color: var(--text-secondary);
-  margin-bottom: 4rpx;
+  margin-bottom: 6rpx;
 }
 
-.balance-value {
-  font-size: 30rpx;
-  font-weight: bold;
+.balance-badge {
+  display: inline-block;
+  padding: 6rpx 14rpx;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+  transform: rotate(-4deg);
+}
+
+.balance-badge.badge-positive {
+  background-color: var(--reward);
+  box-shadow: 0 3rpx 0 var(--reward-dark);
+}
+
+.balance-badge.badge-negative {
+  background-color: var(--penalty);
+  box-shadow: 0 3rpx 0 var(--penalty-dark);
 }
 
 /* 添加按钮 */
@@ -95,7 +124,6 @@
 
 .add-btn {
   width: 100%;
-  box-shadow: 0 6rpx 20rpx rgba(0, 150, 136, 0.3);
 }
 
 /* 加载 */
