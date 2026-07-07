@@ -9,15 +9,16 @@
     "pages/family/family"
   ],
   "window": {
-    "backgroundColor": "#F6F6F6",
+    "backgroundColor": "#FFF0F4",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#009688",
+    "navigationBarBackgroundColor": "#FF6B9D",
     "navigationBarTitleText": "习惯养成助手",
     "navigationBarTextStyle": "white"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#009688",
+    "custom": true,
+    "color": "#888888",
+    "selectedColor": "#FF6B9D",
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
