@@ -146,9 +146,9 @@ async function scanAndNotify() {
       try {
         var sendUrl = 'https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token=' + token
         var sendBody = {
-          touser: t.userId,
+          touser: t.createdBy,
           template_id: TEMPLATE_ID,
-          page: 'pages/timer/timer?childId=' + t.childId,
+          page: 'pages/detail/detail?childId=' + t.childId,
           miniprogram_state: 'developer', // 开发版，正式上线改 'formal'
           lang: 'zh_CN',
           data: {

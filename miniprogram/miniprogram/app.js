@@ -128,7 +128,8 @@ App({
     var db = wx.cloud.database()
     db.collection('records').add({
       data: {
-        userId: this.globalData.openid,
+        familyId: this.globalData.familyId,
+        createdBy: this.globalData.openid,
         childId: saved.childId,
         ruleId: saved.ruleId,
         minutesChange: saved.minutesChange,
@@ -138,6 +139,14 @@ App({
       }
     }).then(function () {
       wx.showToast({ title: '记录成功', icon: 'success' })
+      // 通知详情页刷新（从服务通知点入时，详情页在栈底）
+      var pages = getCurrentPages()
+      for (var i = pages.length - 1; i >= 0; i--) {
+        if (pages[i].route === 'pages/detail/detail' && pages[i].loadChildData) {
+          pages[i].loadChildData()
+          break
+        }
+      }
     }).catch(function (err) {
       console.error('打卡失败', err)
       wx.showToast({ title: '打卡失败', icon: 'none' })
@@ -150,7 +159,7 @@ App({
     if (saved && saved.ruleId) {
       var db = wx.cloud.database()
       db.collection('timers').where({
-        userId: this.globalData.openid,
+        createdBy: this.globalData.openid,
         ruleId: saved.ruleId,
         startAt: saved.startAt
       }).remove().catch(function () {})
