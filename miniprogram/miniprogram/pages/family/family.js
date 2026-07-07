@@ -210,7 +210,7 @@ Page({
     wx.showModal({
       title: '退出家庭',
       content: '退出后你将无法查看此家庭的数据。你创建的历史记录会保留在家庭里。确认退出？',
-      confirmColor: '#F44336',
+      confirmColor: '#FF5C5C',
       success: function (res) {
         if (!res.confirm) return
         wx.cloud.callFunction({
@@ -240,7 +240,7 @@ Page({
     wx.showModal({
       title: '移除成员',
       content: '确定把 ' + targetName + ' 移出家庭？对方将立即失去访问权。',
-      confirmColor: '#F44336',
+      confirmColor: '#FF5C5C',
       success: function (res) {
         if (!res.confirm) return
         wx.cloud.callFunction({
@@ -404,7 +404,7 @@ Page({
     wx.showModal({
       title: '解散家庭',
       content: '解散后所有成员失去访问权（数据保留以便恢复）。成员：' + names + '。确定解散？',
-      confirmColor: '#F44336',
+      confirmColor: '#FF5C5C',
       success: function (res) {
         if (!res.confirm) return
         wx.cloud.callFunction({

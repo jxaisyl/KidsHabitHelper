@@ -136,7 +136,7 @@ Page({
           wx.showModal({
             title: '确认删除',
             content: '确定要删除"' + childName + '"吗？所有相关记录将被清除。',
-            confirmColor: '#F44336',
+            confirmColor: '#FF5C5C',
             success: function (modalRes) {
               if (modalRes.confirm) {
                 that.deleteChild(childId)

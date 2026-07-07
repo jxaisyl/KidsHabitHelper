@@ -193,7 +193,7 @@ Page({
     wx.showModal({
       title: '确认删除',
       content: '确定要删除这条记录吗？',
-      confirmColor: '#F44336',
+      confirmColor: '#FF5C5C',
       success: function (res) {
         if (res.confirm) {
           db.collection('records').doc(recordId).remove()

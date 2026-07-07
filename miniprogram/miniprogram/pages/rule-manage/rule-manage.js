@@ -177,7 +177,7 @@ Page({
     wx.showModal({
       title: '确认删除',
       content: '确定要删除规则"' + ruleName + '"吗？',
-      confirmColor: '#F44336',
+      confirmColor: '#FF5C5C',
       success: function (res) {
         if (res.confirm) {
           db.collection('rules').doc(ruleId).remove()
