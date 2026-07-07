@@ -60,80 +60,102 @@ page {
   box-sizing: border-box;
 }
 
-/* 卡片样式 */
+/* 卡片样式（糖果贴纸风） */
 .card {
   background-color: var(--card-bg);
-  border-radius: 16rpx;
+  border: var(--bw-card) solid var(--card-border);
+  border-radius: var(--r-lg);
   padding: 24rpx 30rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sticker);
 }
 
-/* 主按钮 */
-.btn-primary {
-  background-color: var(--primary-color);
+/* 新版糖果卡片别名（语义清晰，旧 .card 保留兼容） */
+.candy-card {
+  background-color: var(--card-bg);
+  border: var(--bw-card) solid var(--card-border);
+  border-radius: var(--r-lg);
+  padding: 24rpx 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: var(--shadow-sticker);
+}
+
+/* 主按钮（粉色贴纸） */
+.btn-primary,
+.candy-btn-primary {
+  background-color: var(--primary);
   color: #FFFFFF;
   border: none;
-  border-radius: 12rpx;
+  border-radius: var(--r-md);
   padding: 20rpx 40rpx;
   font-size: 30rpx;
+  font-weight: 800;
   text-align: center;
+  box-shadow: var(--shadow-btn-primary);
+  transition: transform 0.08s, box-shadow 0.08s;
 }
 
-.btn-primary:active {
+.btn-primary:active,
+.candy-btn-primary:active {
   background-color: var(--primary-dark);
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 0 var(--primary-dark);
 }
 
-/* 次要按钮 */
-.btn-secondary {
-  background-color: transparent;
-  color: var(--primary-color);
-  border: 2rpx solid var(--primary-color);
-  border-radius: 12rpx;
+/* 次按钮（描边） */
+.btn-secondary,
+.candy-btn-secondary {
+  background-color: var(--card-bg);
+  color: var(--primary);
+  border: var(--bw-btn) solid var(--primary);
+  border-radius: var(--r-md);
   padding: 18rpx 38rpx;
   font-size: 30rpx;
+  font-weight: 700;
   text-align: center;
 }
 
-/* 危险按钮 */
-.btn-danger {
-  background-color: var(--danger-color);
+/* 危险按钮（破坏性操作） */
+.btn-danger,
+.candy-btn-danger {
+  background-color: var(--danger);
   color: #FFFFFF;
   border: none;
-  border-radius: 12rpx;
+  border-radius: var(--r-md);
   padding: 20rpx 40rpx;
   font-size: 30rpx;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow-btn-danger);
+}
+
+.btn-danger:active,
+.candy-btn-danger:active {
+  background-color: var(--danger-dark);
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 0 var(--danger-dark);
+}
+
+/* 取消按钮（描边 danger） */
+.candy-btn-cancel {
+  background-color: var(--card-bg);
+  color: var(--danger);
+  border: var(--bw-btn) solid var(--danger);
+  border-radius: var(--r-md);
+  padding: 18rpx 38rpx;
+  font-size: 30rpx;
+  font-weight: 700;
   text-align: center;
 }
 
 /* 文字辅助类 */
-.text-primary {
-  color: var(--primary-color);
-}
-
-.text-danger {
-  color: var(--danger-color);
-}
-
-.text-success {
-  color: var(--success-color);
-}
-
-.text-warning {
-  color: var(--warning-color);
-}
-
-.text-secondary {
-  color: var(--text-secondary);
-}
-
-.text-center {
-  text-align: center;
-}
-
-.text-bold {
-  font-weight: bold;
-}
+.text-primary { color: var(--primary); }
+.text-danger { color: var(--danger); }
+.text-success { color: var(--reward-dark); }
+.text-warning { color: var(--penalty-dark); }
+.text-secondary { color: var(--text-secondary); }
+.text-center { text-align: center; }
+.text-bold { font-weight: bold; }
 
 /* Flex 布局辅助 */
 .flex-row {
@@ -175,22 +197,150 @@ page {
 .p-20 { padding: 20rpx; }
 .p-30 { padding: 30rpx; }
 
-/* 空状态 */
-.empty-state {
+/* 空状态（糖果风） */
+.empty-state,
+.candy-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 100rpx 40rpx;
-  color: var(--text-hint);
+  padding: 60rpx 40rpx;
+  background-color: #FFF8FA;
+  border: 3rpx dashed #FFC2DC;
+  border-radius: var(--r-lg);
+  margin: 20rpx 0;
 }
 
-.empty-state .empty-icon {
-  font-size: 80rpx;
-  margin-bottom: 20rpx;
+.empty-state .empty-icon,
+.candy-empty-circle {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: #FFE0EA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  margin-bottom: 16rpx;
 }
 
-.empty-state .empty-text {
-  font-size: 28rpx;
+.empty-state .empty-text,
+.candy-empty-text {
+  font-size: 26rpx;
   color: var(--text-secondary);
+  text-align: center;
+  margin-top: 4rpx;
+}
+
+.candy-empty-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 8rpx;
+}
+
+/* === 积分徽章（倾斜贴纸） === */
+.candy-badge {
+  display: inline-block;
+  padding: 7rpx 16rpx;
+  border-radius: 14rpx;
+  font-weight: 800;
+  font-size: 26rpx;
+  transform: rotate(-4deg);
+  color: #FFFFFF;
+}
+
+.candy-badge-reward {
+  background-color: var(--reward);
+  box-shadow: var(--shadow-btn-reward);
+}
+
+.candy-badge-penalty {
+  background-color: var(--penalty);
+  box-shadow: var(--shadow-btn-penalty);
+}
+
+.candy-badge-accent {
+  background-color: var(--accent);
+  color: #5A4500;
+  box-shadow: var(--shadow-sticker);
+}
+
+/* === 规则按钮（详情页快速打卡） === */
+.candy-rule-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 28rpx;
+  border-radius: var(--r-md);
+  border-width: var(--bw-btn);
+  border-style: solid;
+  min-width: 140rpx;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.candy-rule-chip:active {
+  transform: translateY(2rpx);
+}
+
+.candy-rule-chip-reward {
+  background-color: #EBF8E2;
+  border-color: var(--reward);
+  box-shadow: var(--shadow-btn-reward);
+}
+
+.candy-rule-chip-penalty {
+  background-color: #FFEFDD;
+  border-color: var(--penalty);
+  box-shadow: var(--shadow-btn-penalty);
+}
+
+.candy-rule-chip-icon {
+  font-size: 36rpx;
+}
+
+.candy-rule-chip-name {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 4rpx;
+}
+
+.candy-rule-chip-minutes {
+  font-size: 24rpx;
+  font-weight: 800;
+  margin-top: 4rpx;
+}
+
+.candy-rule-chip-reward .candy-rule-chip-minutes { color: var(--reward-dark); }
+.candy-rule-chip-penalty .candy-rule-chip-minutes { color: var(--penalty-dark); }
+
+/* === 头像（贴纸圆） === */
+.candy-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3rpx solid #FFFFFF;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+
+.candy-avatar-primary {
+  background-color: var(--primary);
+  box-shadow: 0 4rpx 0 var(--primary-dark);
+}
+
+.candy-avatar-reward {
+  background-color: var(--reward);
+  box-shadow: 0 4rpx 0 var(--reward-dark);
+}
+
+.candy-avatar-penalty {
+  background-color: var(--penalty);
+  box-shadow: 0 4rpx 0 var(--penalty-dark);
 }
