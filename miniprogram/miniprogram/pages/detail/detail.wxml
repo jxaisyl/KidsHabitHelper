@@ -43,7 +43,7 @@
     <view class="child-profile card">
       <view class="profile-top flex-between">
         <view class="flex-row">
-          <view class="profile-avatar flex-center">
+          <view class="profile-avatar {{child.balance > 0 ? 'avatar-positive' : child.balance < 0 ? 'avatar-negative' : ''}}">
             <text class="avatar-text">{{child.avatar || child.name[0]}}</text>
           </view>
           <view class="profile-info">
@@ -86,8 +86,10 @@
       <text class="section-text">快捷记录</text>
       <text class="section-link" bindtap="onGoRuleManage">管理规则 ></text>
     </view>
-    <view wx:if="{{rules.length === 0}}" class="empty-hint">
-      <text class="text-secondary">暂无规则，请先添加规则</text>
+    <view wx:if="{{rules.length === 0}}" class="empty-state">
+      <view class="candy-empty-circle">📋</view>
+      <text class="candy-empty-title">还没有规则</text>
+      <text class="candy-empty-text">先添加规则才能快速打卡</text>
     </view>
     <view class="rules-grid">
       <view
@@ -107,11 +109,13 @@
     <view class="section-title mt-30 mb-20">
       <text class="section-text">今日记录</text>
     </view>
-    <view wx:if="{{todayRecords.length === 0}}" class="empty-hint">
-      <text class="text-secondary">今天还没有记录</text>
+    <view wx:if="{{todayRecords.length === 0}}" class="empty-state">
+      <view class="candy-empty-circle">📝</view>
+      <text class="candy-empty-title">今天还没有记录</text>
+      <text class="candy-empty-text">点击上方规则开始打卡</text>
     </view>
     <view
-      class="record-item card"
+      class="record-item card {{item.minutesChange >= 0 ? 'record-positive' : 'record-negative'}}"
       wx:for="{{todayRecords}}"
       wx:key="_id"
     >
