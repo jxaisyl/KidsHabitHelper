@@ -67,7 +67,7 @@
     <view class="section-title mb-20">
       <text class="section-text">详细记录</text>
     </view>
-    <view class="record-item card" wx:for="{{records}}" wx:key="_id">
+    <view class="record-item card {{item.minutesChange >= 0 ? 'record-positive' : 'record-negative'}}" wx:for="{{records}}" wx:key="_id">
       <view class="flex-between">
         <view class="record-left">
           <text class="record-date">{{item.createdAt}}</text>

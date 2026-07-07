@@ -250,7 +250,7 @@ Page({
       })
 
       // 背景网格
-      ctx.strokeStyle = '#F0F0F0'
+      ctx.strokeStyle = '#FFE5EE'
       ctx.lineWidth = 1
       for (var i = 0; i <= 4; i++) {
         var gy = padT + chartH * i / 4
@@ -262,7 +262,7 @@ Page({
 
       // 零线
       var zeroY = padT + chartH / 2
-      ctx.strokeStyle = '#E0E0E0'
+      ctx.strokeStyle = '#FFC2DC'
       ctx.lineWidth = 1
       ctx.setLineDash([4, 3])
       ctx.beginPath()
@@ -301,7 +301,7 @@ Page({
       ctx.fill()
 
       // 画线
-      ctx.strokeStyle = '#26A69A'
+      ctx.strokeStyle = '#FF6B9D'
       ctx.lineWidth = 2
       ctx.lineJoin = 'round'
       ctx.beginPath()
@@ -315,7 +315,7 @@ Page({
       points.forEach(function (p) {
         ctx.beginPath()
         ctx.arc(p.x, p.y, 3, 0, 2 * Math.PI)
-        ctx.fillStyle = p.val >= 0 ? '#4CAF50' : '#F44336'
+        ctx.fillStyle = p.val >= 0 ? '#7ED957' : '#FFA63D'
         ctx.fill()
         ctx.strokeStyle = '#fff'
         ctx.lineWidth = 1.5
