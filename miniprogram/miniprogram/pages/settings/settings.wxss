@@ -7,32 +7,68 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24rpx 10rpx;
+  padding: 28rpx 10rpx;
 }
 
 .stat-num {
-  font-size: 36rpx;
-  font-weight: bold;
+  font-size: 40rpx;
+  font-weight: 800;
 }
 
 .stat-label {
   font-size: 24rpx;
   color: var(--text-secondary);
-  margin-top: 6rpx;
+  margin-top: 8rpx;
+}
+
+/* 分区标题（左侧粉色短竖线） */
+.section-title {
+  display: flex;
+  align-items: center;
+  padding: 0 10rpx;
+}
+
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 8rpx;
+  height: 28rpx;
+  background-color: var(--primary);
+  border-radius: 4rpx;
+  margin-right: 12rpx;
+}
+
+.section-text {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--text-primary);
 }
 
 /* 设置项 */
 .setting-item {
-  padding: 24rpx 0;
+  padding: 26rpx 0;
   font-size: 30rpx;
   color: var(--text-primary);
 }
 
 .setting-item + .setting-item {
-  border-top: 1rpx solid var(--divider-color);
+  border-top: 2rpx solid var(--divider);
 }
 
+/* 设置项图标（彩色圆背景） */
 .setting-icon {
-  margin-right: 16rpx;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: 32rpx;
+  margin-right: 18rpx;
+  background-color: #FFE0EA;
 }
+
+.setting-icon.icon-green { background-color: #E8F8E2; }
+.setting-icon.icon-yellow { background-color: #FFF8E8; }
+.setting-icon.icon-orange { background-color: #FFEFDD; }
+.setting-icon.icon-blue { background-color: #E3F2FD; }

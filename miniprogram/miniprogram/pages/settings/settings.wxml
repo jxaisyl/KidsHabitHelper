@@ -40,14 +40,14 @@
   <view class="card">
     <view class="setting-item flex-between" bindtap="onGoAddChild">
       <view class="flex-row">
-        <text class="setting-icon">👦</text>
+        <text class="setting-icon icon-green">👦</text>
         <text>添加孩子</text>
       </view>
       <text class="text-secondary">▸</text>
     </view>
     <view class="setting-item flex-between" bindtap="onGoRuleManage">
       <view class="flex-row">
-        <text class="setting-icon">📋</text>
+        <text class="setting-icon icon-yellow">📋</text>
         <text>管理规则</text>
       </view>
       <text class="text-secondary">▸</text>
@@ -61,14 +61,14 @@
   <view class="card">
     <view class="setting-item flex-between" bindtap="onClearCache">
       <view class="flex-row">
-        <text class="setting-icon">🗑️</text>
+        <text class="setting-icon icon-orange">🗑️</text>
         <text>清除缓存</text>
       </view>
       <text class="text-secondary">▸</text>
     </view>
     <view class="setting-item flex-between" bindtap="onAbout">
       <view class="flex-row">
-        <text class="setting-icon">ℹ️</text>
+        <text class="setting-icon icon-blue">ℹ️</text>
         <text>关于</text>
       </view>
       <text class="text-secondary text-bold">v{{version}} ▸</text>
